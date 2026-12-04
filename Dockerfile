@@ -27,7 +27,7 @@ RUN apk add --no-cache git
 # Copy lockfile + manifest first so the install layer caches across
 # source changes. tsconfig + tsup config are needed for the build below.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY tsconfig.json ./
+COPY tsconfig*.json ./
 COPY tsup.config.ts ./
 
 RUN pnpm install --frozen-lockfile
