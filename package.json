@@ -49,7 +49,7 @@
     "@keyv/sqlite": "^4.0.8",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "dotenv": "github:cswkim/dotenv#53592e20100bd5e14244f30e9897a6ef80f28523",
-    "fastmcp": "^3.0.0",
+    "fastmcp": "^4.30.5",
     "hono": "^4.12.0",
     "jose": "^6.1.0",
     "keyv": "^5.6.0",

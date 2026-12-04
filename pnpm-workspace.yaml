@@ -16,13 +16,10 @@ overrides:
 # strictDepBuilds is on by default in pnpm 11: any dependency with an
 # install script must be listed. true = run it, false = skip it.
 # esbuild: postinstall only verifies/links its platform binary.
-# tldjs (via mcp-proxy > pipenet): postinstall downloads the public
-#   suffix list over the network at install time; skipped (it was already
-#   skipped under pnpm 10, which ran no dependency scripts by default).
-# protobufjs, sqlite3: skipped, as under pnpm 10; the Docker release
-#   stage installs with --ignore-scripts regardless.
+# protobufjs, sqlite3: skipped, as under pnpm 10 (which ran no dependency
+#   scripts by default); the Docker release stage installs with
+#   --ignore-scripts regardless.
 allowBuilds:
   esbuild: true
-  tldjs: false
   protobufjs: false
   sqlite3: false
