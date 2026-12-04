@@ -11,21 +11,22 @@
 # health-check and route traffic; stdio mode would block on stdin and
 # fail readiness.
 
-FROM node:22.12-alpine AS builder
+FROM node:22.23-alpine AS builder
 
 WORKDIR /app
 
-# corepack ships with Node 22 and resolves a pnpm version from
-# package.json's `packageManager` field (or falls back to its bundled
-# default). Enable here so `pnpm` is on PATH for both install + build.
-RUN npm install -g pnpm@10
+# Install the exact pnpm pinned in package.json's `packageManager` field.
+# pnpm 11 requires Node >= 22.13, hence the 22.23 base image. Keep this
+# version in step with `packageManager`; a mismatch makes pnpm download
+# the declared version at build time (pmOnFail: download).
+RUN npm install -g pnpm@11.0.8
 
 # Install git for the dotenv GitHub dependency declared in package.json.
 RUN apk add --no-cache git
 
 # Copy lockfile + manifest first so the install layer caches across
 # source changes. tsconfig + tsup config are needed for the build below.
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY tsconfig.json ./
 COPY tsup.config.ts ./
 
@@ -38,11 +39,11 @@ RUN pnpm run build
 # ---------------------------------------------------------------------------
 # Release stage: copy built artifacts + install production deps only.
 # ---------------------------------------------------------------------------
-FROM node:22.12-alpine AS release
+FROM node:22.23-alpine AS release
 
 WORKDIR /app
 
-RUN npm install -g pnpm@10
+RUN npm install -g pnpm@11.0.8
 
 # tini gives us a real PID 1 — clean signal handling on SIGTERM (which
 # Cloud Run sends on scale-down or revision change). git is still needed
@@ -53,6 +54,7 @@ RUN apk add --no-cache git tini
 COPY --from=builder /app/dist /app/dist
 COPY --from=builder /app/package.json /app/package.json
 COPY --from=builder /app/pnpm-lock.yaml /app/pnpm-lock.yaml
+COPY --from=builder /app/pnpm-workspace.yaml /app/pnpm-workspace.yaml
 
 ENV NODE_ENV=production
 

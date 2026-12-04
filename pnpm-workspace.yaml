@@ -1,0 +1,28 @@
+# pnpm 11 no longer reads the "pnpm" field of package.json; every setting
+# lives here. The overrides below were moved verbatim from package.json
+# (security floors for transitive deps). Upstream's pnpm 11 migration left
+# them in package.json, where pnpm 11 silently ignores them.
+overrides:
+  '@hono/node-server': '>=1.19.10'
+  express-rate-limit: '>=8.2.2'
+  koa: ^3.1.2
+  glob: '>=10.5.0'
+  hono: '>=4.12.4'
+  js-yaml: '>=4.1.1'
+  minimatch: '>=10.2.3'
+  rollup: '>=4.59.0'
+  qs: '>=6.14.2'
+
+# strictDepBuilds is on by default in pnpm 11: any dependency with an
+# install script must be listed. true = run it, false = skip it.
+# esbuild: postinstall only verifies/links its platform binary.
+# tldjs (via mcp-proxy > pipenet): postinstall downloads the public
+#   suffix list over the network at install time; skipped (it was already
+#   skipped under pnpm 10, which ran no dependency scripts by default).
+# protobufjs, sqlite3: skipped, as under pnpm 10; the Docker release
+#   stage installs with --ignore-scripts regardless.
+allowBuilds:
+  esbuild: true
+  tldjs: false
+  protobufjs: false
+  sqlite3: false
