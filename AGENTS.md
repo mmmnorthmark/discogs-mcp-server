@@ -35,7 +35,12 @@ gate in `src/auth/toolAuthz.ts`, which runs server-side.
 
 ## Tests
 
-- `pnpm test` — 614 unit tests, no credentials needed.
+- `pnpm test` — 678 unit tests, no credentials needed.
+- `pnpm run type-check` — `tsc --noEmit`; a CI gate since the TS6 migration.
+- Toolchain: pnpm 11 (pinned by `packageManager`; a newer local pnpm
+  downloads it). pnpm 11 ignores the `pnpm` field of `package.json`, so
+  overrides and `allowBuilds` live in `pnpm-workspace.yaml`. The
+  Dockerfile's `npm install -g pnpm@…` must match `packageManager`.
 - `tests/e2e/readonly-mode.e2e.mjs` — exercises `READONLY_MODE` against the
   real Discogs API (writes then restores one collection field). Needs
   `DISCOGS_PERSONAL_ACCESS_TOKEN`; excluded from `pnpm test`. Run it after
