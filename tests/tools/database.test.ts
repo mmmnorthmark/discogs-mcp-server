@@ -1278,8 +1278,7 @@ describe('Database Tools', () => {
                     page: { type: 'integer', minimum: 1, maximum: 9007199254740991 },
                     per_page: { type: 'integer', minimum: 1, maximum: 100 },
                     sort: {
-                      type: 'string',
-                      enum: [],
+                      not: {},
                     },
                     sort_order: {
                       type: 'string',

@@ -34,7 +34,7 @@ describe('User Lists Tools', () => {
                     username: { type: 'string', minLength: 1 },
                     page: { type: 'integer', minimum: 1, maximum: 9007199254740991 },
                     per_page: { type: 'integer', minimum: 1, maximum: 100 },
-                    sort: { type: 'string', enum: [] },
+                    sort: { not: {} },
                     sort_order: { type: 'string', enum: ['asc', 'desc'] },
                   },
                   required: ['username'],

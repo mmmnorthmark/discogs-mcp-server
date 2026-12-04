@@ -52,11 +52,11 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "dotenv": "github:cswkim/dotenv#53592e20100bd5e14244f30e9897a6ef80f28523",
     "fastmcp": "^4.30.5",
-    "hono": "^4.12.0",
-    "jose": "^6.1.0",
+    "hono": "^4.13.23",
+    "jose": "^6.2.19",
     "keyv": "^5.6.0",
     "keyv-firestore": "^2.1.0",
-    "zod": "^4.0.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@changesets/cli": "^2.28.1",
