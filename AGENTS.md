@@ -33,9 +33,20 @@ gate in `src/auth/toolAuthz.ts`, which runs server-side.
 - RBAC is only enforced when `IDENTITY_ROLE_*_GROUPS` are set. When they're
   not, startup logs say so and `ALLOWED_GOOGLE_EMAILS` is the only gate.
 
+## Storage
+
+- OAuth clients and codes live in Firestore via Keyv and our own adapter,
+  `src/storage/firestoreKeyvStore.ts` (replaced `keyv-firestore` on
+  2026-12-04). It must keep keyv-firestore's document layout —
+  `{collection}/{namespace}/{namespace}/{key}` with one string field
+  `value` — or every connected user has to sign in again. The layout is
+  pinned by `src/storage/firestoreKeyvStore.test.ts`.
+- `@keyv/sqlite` is a devDependency (local dev only) and is absent from the
+  production image. Keep it out of `dependencies`: it brings sqlite3 and tar.
+
 ## Tests
 
-- `pnpm test` — 678 unit tests, no credentials needed.
+- `pnpm test` — 691 unit tests, no credentials needed.
 - `pnpm run type-check` — `tsc --noEmit`; a CI gate since the TS6 migration.
 - Toolchain: pnpm 11 (pinned by `packageManager`; a newer local pnpm
   downloads it). pnpm 11 ignores the `pnpm` field of `package.json`, so
