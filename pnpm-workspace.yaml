@@ -16,10 +16,14 @@ overrides:
 # strictDepBuilds is on by default in pnpm 11: any dependency with an
 # install script must be listed. true = run it, false = skip it.
 # esbuild: postinstall only verifies/links its platform binary.
-# protobufjs, sqlite3: skipped, as under pnpm 10 (which ran no dependency
-#   scripts by default); the Docker release stage installs with
-#   --ignore-scripts regardless.
+# protobufjs: skipped, as under pnpm 10 (which ran no dependency scripts by
+#   default).
+# sqlite3: run, for the local-dev sqlite backend (Matthew, 2026-12-05). Its
+#   install script is `prebuild-install -r napi || node-gyp rebuild`: it
+#   fetches the prebuilt napi binary from the TryGhost/node-sqlite3 GitHub
+#   release, else compiles. sqlite3 is a devDependency only; the Docker
+#   release stage installs --prod --ignore-scripts, so it never reaches Cloud Run.
 allowBuilds:
   esbuild: true
   protobufjs: false
-  sqlite3: false
+  sqlite3: true

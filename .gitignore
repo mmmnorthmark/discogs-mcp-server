@@ -31,3 +31,5 @@ Thumbs.db
 .cursor/
 
 RELEASE.md
+# Local sqlite backend data (STORAGE_SQLITE_PATH default)
+data/
