@@ -20,6 +20,7 @@
 
 import Keyv from 'keyv';
 import { log } from '../utils.js';
+import { FirestoreKeyvStore } from './firestoreKeyvStore.js';
 
 const debug = (message: string): void => log.debug(message);
 const info = (message: string): void => log.info(message);
@@ -82,8 +83,9 @@ async function initializeStore(): Promise<Keyv<AuthorizationCodeData>> {
         return new Keyv<AuthorizationCodeData>({ namespace: NAMESPACE, ttl: TTL_MS });
       }
 
-      const KeyvFirestore = (await import('keyv-firestore')).default;
-      const firestoreStore = new KeyvFirestore({ projectId, collection });
+      // Document layout is identical to the retired keyv-firestore package;
+      // see firestoreKeyvStore.ts for the compatibility invariant.
+      const firestoreStore = new FirestoreKeyvStore({ projectId, collection });
 
       return new Keyv<AuthorizationCodeData>({
         store: firestoreStore,
