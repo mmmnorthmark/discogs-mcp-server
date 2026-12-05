@@ -18,6 +18,7 @@ import type { OAuthClientInformationFull } from '@modelcontextprotocol/sdk/share
 import Keyv from 'keyv';
 import { log } from '../utils.js';
 import { FirestoreKeyvStore } from './firestoreKeyvStore.js';
+import { loadKeyvSqlite } from './loadKeyvSqlite.js';
 
 const debug = (message: string): void => log.debug(message);
 const info = (message: string): void => log.info(message);
@@ -46,9 +47,7 @@ async function initializeStore(): Promise<Keyv<OAuthClientInformationFull>> {
       const sqlitePath = process.env.STORAGE_SQLITE_PATH || './data/sessions.sqlite';
       debug(`Using SQLite storage for OAuth clients at: ${sqlitePath}`);
 
-      // Dynamic import: @keyv/sqlite pulls in sqlite3's native binding, which
-      // memory/firestore deployments must not need at startup.
-      const KeyvSqlite = (await import('@keyv/sqlite')).default;
+      const KeyvSqlite = await loadKeyvSqlite();
       const keyvSqlite = new KeyvSqlite(`sqlite://${sqlitePath}`);
       return new Keyv<OAuthClientInformationFull>({
         store: keyvSqlite,

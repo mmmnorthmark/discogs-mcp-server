@@ -12,4 +12,7 @@ export default defineConfig({
   shims: true,
   treeshake: true,
   outDir: 'dist',
+  // devDependency used only by the local sqlite backend (src/storage/loadKeyvSqlite.ts).
+  // tsup bundles devDependencies by default; keep it a runtime import instead.
+  external: ['@keyv/sqlite'],
 });
