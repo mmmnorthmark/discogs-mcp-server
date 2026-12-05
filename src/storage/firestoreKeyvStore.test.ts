@@ -19,7 +19,7 @@
 import Keyv from 'keyv';
 import type { Firestore } from '@google-cloud/firestore';
 import { describe, expect, it } from 'vitest';
-import { FirestoreKeyvStore } from './firestoreKeyvStore.js';
+import { FirestoreKeyvStore, isSafeDocumentId } from './firestoreKeyvStore.js';
 
 type DocData = Record<string, unknown>;
 
@@ -248,5 +248,26 @@ describe('FirestoreKeyvStore — guards', () => {
     const store = new FirestoreKeyvStore({ collection: 'c', firestore });
     store.namespace = 'discogs-oauth-codes';
     expect(store.documentIdFor('discogs-oauth-codes:abc')).toBe('abc');
+  });
+
+  it('never reads a nested path for a caller-supplied key containing "/"', async () => {
+    const { firestore, docs } = createFakeFirestore();
+    // A document that a slash-containing client_id would otherwise address.
+    docs.set(`${CLIENTS_COLLECTION}/${CLIENTS_NAMESPACE}/${CLIENTS_NAMESPACE}/a/b/c`, {
+      value: JSON.stringify({ value: { client_id: 'planted' } }),
+    });
+    const { keyv } = makeKeyv(firestore, CLIENTS_COLLECTION, CLIENTS_NAMESPACE);
+    expect(await keyv.get('a/b/c')).toBeUndefined();
+    expect(await keyv.delete('a/b/c')).toBe(false);
+    expect(await keyv.get('https://example.com/client.json')).toBeUndefined();
+    expect(docs.size).toBe(1);
+  });
+
+  it('accepts the key shapes the app writes and rejects reserved ones', () => {
+    expect(isSafeDocumentId('mcp-00000000-0000-4000-8000-000000000000')).toBe(true);
+    expect(isSafeDocumentId('00000000-0000-4000-8000-000000000000')).toBe(true);
+    for (const bad of ['', '.', '..', '__name__', 'a/b', 'x'.repeat(1501)]) {
+      expect(isSafeDocumentId(bad)).toBe(false);
+    }
   });
 });

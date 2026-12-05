@@ -40,6 +40,23 @@ export interface FirestoreKeyvStoreOptions {
   firestore?: Firestore;
 }
 
+/**
+ * Firestore document-ID rules: no '/', not '.' or '..', not __reserved__,
+ * at most 1500 bytes. Keys can be caller-supplied (client_id on /authorize,
+ * code on /token), and a key containing '/' would otherwise address a
+ * deeper document path. All keys this app writes (UUIDs, `mcp-<uuid>`) pass.
+ */
+export function isSafeDocumentId(docId: string): boolean {
+  return (
+    docId.length > 0 &&
+    !docId.includes('/') &&
+    docId !== '.' &&
+    docId !== '..' &&
+    !/^__.*__$/.test(docId) &&
+    Buffer.byteLength(docId, 'utf8') <= 1500
+  );
+}
+
 /** Short, non-reversible label for a key so logs never carry full IDs. */
 function keyLabel(docId: string): string {
   return `${docId.slice(0, 8)}...(${docId.length})`;
@@ -94,6 +111,12 @@ export class FirestoreKeyvStore extends EventEmitter {
 
   async get(key: string): Promise<unknown> {
     const docId = this.documentIdFor(key);
+    if (!isSafeDocumentId(docId)) {
+      log.warn(
+        `FirestoreKeyvStore.get rejected unsafe key ns=${this.namespace} len=${docId.length}`,
+      );
+      return undefined;
+    }
     try {
       const snapshot = await this.docRef(key).get();
       const found = snapshot.exists;
@@ -111,6 +134,9 @@ export class FirestoreKeyvStore extends EventEmitter {
 
   async set(key: string, value: unknown, _ttl?: number): Promise<boolean> {
     const docId = this.documentIdFor(key);
+    if (!isSafeDocumentId(docId)) {
+      throw new Error(`FirestoreKeyvStore.set: unsafe document id (len=${docId.length})`);
+    }
     try {
       // Whole-document overwrite with a single `value` field, as keyv-firestore did.
       await this.docRef(key).set({ value });
@@ -126,6 +152,12 @@ export class FirestoreKeyvStore extends EventEmitter {
 
   async delete(key: string): Promise<boolean> {
     const docId = this.documentIdFor(key);
+    if (!isSafeDocumentId(docId)) {
+      log.warn(
+        `FirestoreKeyvStore.delete rejected unsafe key ns=${this.namespace} len=${docId.length}`,
+      );
+      return false;
+    }
     try {
       const ref = this.docRef(key);
       const snapshot = await ref.get();
