@@ -75,6 +75,18 @@ describe('DatabaseService', () => {
       });
     });
 
+    it('should accept a search result whose country and year are null', async () => {
+      const resultsWithNulls = {
+        ...mockSearchResults,
+        results: [{ ...mockSearchResults.results[0], country: null, year: null }],
+      };
+      (service as any).request.mockResolvedValueOnce(resultsWithNulls);
+
+      const result = await service.search({ q: 'test', per_page: 50 });
+
+      expect(result).toEqual(resultsWithNulls);
+    });
+
     it('should handle all search parameters correctly', async () => {
       (service as any).request.mockResolvedValueOnce(mockSearchResults);
 

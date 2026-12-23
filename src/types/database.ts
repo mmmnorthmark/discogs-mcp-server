@@ -41,7 +41,7 @@ const SearchResultSchema = z.object({
       want: z.number(),
     })
     .optional(),
-  country: z.string().optional(),
+  country: z.string().nullable().optional(),
   cover_image: urlOrEmptySchema().optional(),
   format: z.array(z.string()).optional(),
   format_quantity: z.number().optional(),
@@ -71,7 +71,7 @@ const SearchResultSchema = z.object({
       in_wantlist: z.boolean(),
     })
     .optional(),
-  year: z.string().optional(),
+  year: z.string().nullable().optional(),
 });
 
 /**
