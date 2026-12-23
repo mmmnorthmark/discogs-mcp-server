@@ -82,7 +82,7 @@ export const ReleaseSchema = z.object({
       want: z.number().int().optional(),
     })
     .optional(),
-  country: z.string().optional(),
+  country: z.string().nullable().optional(),
   data_quality: z.string().optional(),
   date_added: z.string().optional(),
   date_changed: z.string().optional(),

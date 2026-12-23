@@ -102,6 +102,18 @@ describe('ReleaseService', () => {
       expect(service['request']).toHaveBeenCalledWith('/123', { params: {} });
     });
 
+    // Shape of release 39518159: Discogs returns "country": null when the
+    // country isn't set. It used to fail with "expected string, received null".
+    it('should accept a release whose country is null', async () => {
+      const releaseWithNullCountry = { ...mockRelease, id: 39518159, country: null };
+      (service as any).request.mockResolvedValueOnce(releaseWithNullCountry);
+
+      const result = await service.get({ release_id: 39518159 });
+
+      expect(result.country).toBeNull();
+      expect(result).toEqual(releaseWithNullCountry);
+    });
+
     it('should handle currency parameter', async () => {
       (service as any).request.mockResolvedValueOnce(mockRelease);
 
