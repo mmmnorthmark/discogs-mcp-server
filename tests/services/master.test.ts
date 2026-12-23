@@ -95,6 +95,15 @@ describe('MasterReleaseService', () => {
       expect(service['request']).toHaveBeenCalledWith('/123');
     });
 
+    it('should accept a master release whose country and notes are null', async () => {
+      const masterWithNulls = { ...mockMasterRelease, country: null, notes: null };
+      (service as any).request.mockResolvedValueOnce(masterWithNulls);
+
+      const result = await service.get({ master_id: 123 });
+
+      expect(result).toEqual(masterWithNulls);
+    });
+
     it('should handle Discogs resource not found errors properly', async () => {
       const discogsError = new Error('Discogs API Error');
       discogsError.name = 'DiscogsResourceNotFoundError';

@@ -114,6 +114,32 @@ describe('ReleaseService', () => {
       expect(result).toEqual(releaseWithNullCountry);
     });
 
+    it('should accept null for the optional fields Discogs leaves unset', async () => {
+      const releaseWithNulls = {
+        ...mockRelease,
+        country: null,
+        released: null,
+        released_formatted: null,
+        notes: null,
+        master_id: null,
+        master_url: null,
+        thumb: null,
+        estimated_weight: null,
+        identifiers: [{ type: 'Barcode', value: '0123456789', description: null }],
+      };
+      (service as any).request.mockResolvedValueOnce(releaseWithNulls);
+
+      const result = await service.get({ release_id: 123 });
+
+      expect(result).toEqual(releaseWithNulls);
+    });
+
+    it('should still reject a null title', async () => {
+      (service as any).request.mockResolvedValueOnce({ ...mockRelease, title: null });
+
+      await expect(service.get({ release_id: 123 })).rejects.toThrow();
+    });
+
     it('should handle currency parameter', async () => {
       (service as any).request.mockResolvedValueOnce(mockRelease);
 
